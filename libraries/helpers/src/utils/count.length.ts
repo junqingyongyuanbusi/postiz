@@ -39,13 +39,19 @@ export const weightedLength = (text: string): number => {
 };
 
 export const countLength = (integrationType: string, text: string): number => {
+  // Count characters the way the platforms do: compose first, then count.
+  // Decomposed text (NFD, common when copy/pasting Vietnamese) stores every
+  // accent as its own combining mark, so one visible character is 2-3 code
+  // points and a post the platform accepts is reported as too long.
+  const normalized = (text || '').normalize('NFC');
+
   if (integrationType === 'x') {
-    return weightedLength(text);
+    return weightedLength(normalized);
   }
 
   if (integrationType === 'threads') {
-    return [...text].length;
+    return [...normalized].length;
   }
 
-  return text.length;
+  return normalized.length;
 };

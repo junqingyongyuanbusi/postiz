@@ -1300,7 +1300,13 @@ export class PostsService {
 
       post.value = (post.value || []).map((p, i) => ({
         ...p,
-        content: removeLinks ? stripLinks(updateContent[i]) : updateContent[i],
+        // Store composed text so what we count is what the platform receives:
+        // decomposed (NFD) text would be counted twice by providers that count
+        // code points (X, Mastodon) even though it renders the same.
+        content: (removeLinks
+          ? stripLinks(updateContent[i])
+          : updateContent[i]
+        )?.normalize('NFC'),
       }));
 
       const { posts } = await this._postRepository.createOrUpdatePost(
